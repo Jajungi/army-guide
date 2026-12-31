@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>입대노트 · 입대 전에 알아두면 좋은 군대 정보</title>
+    <meta
+      name="description"
+      content="입대 준비물, 복무기간, 휴대폰, 휴가, 미리 외우면 좋은 문구를 공식 안내 중심으로 정리한 정보 사이트"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="#home">
+          <span class="brand-mark" aria-hidden="true">입</span>
+          <span>
+            <strong>입대노트</strong>
+            <small>입대 전에 보는 군대 정보</small>
+          </span>
+        </a>
+        <label class="search">
+          <span class="sr-only">검색</span>
+          <input id="search" type="search" placeholder="준비물, 월급, 군인의 길…" enterkeyhint="search" />
+        </label>
+      </div>
+      <nav class="nav" aria-label="주요 메뉴">
+        <a href="#home">홈</a>
+        <a href="#before">입대 전</a>
+        <a href="#pack">준비물</a>
+        <a href="#period">기간·월급</a>
+        <a href="#phone">휴대폰</a>
+        <a href="#leave">휴가</a>
+        <a href="#life">생활</a>
+        <a href="#memorize">외울 것</a>
+        <a href="#help">도움</a>
+        <a href="#sources">출처</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section id="home" class="page"></section>
+      <section id="before" class="page" hidden></section>
+      <section id="pack" class="page" hidden></section>
+      <section id="period" class="page" hidden></section>
+      <section id="phone" class="page" hidden></section>
+      <section id="leave" class="page" hidden></section>
+      <section id="life" class="page" hidden></section>
+      <section id="memorize" class="page" hidden></section>
+      <section id="help" class="page" hidden></section>
+      <section id="sources" class="page" hidden></section>
+      <section id="search-results" class="page" hidden></section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-inner">
+        <strong>입대노트</strong>
+        <p>
+          입영 부대와 병무청의 최신 안내가 우선입니다. 부대마다 다른 내용은 그렇게
+          표시했습니다. 암구호, 부대 위치, 경계 방식은 다루지 않습니다.
+        </p>
+      </div>
+    </footer>
+
+    <nav class="dock" aria-label="빠른 메뉴">
+      <a href="#home">홈</a>
+      <a href="#pack">준비물</a>
+      <a href="#memorize">외울 것</a>
+      <a href="#help">도움</a>
+    </nav>
+
+    <script src="./data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
