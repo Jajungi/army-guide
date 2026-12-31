@@ -2,6 +2,7 @@
   const data = window.GUIDE;
   const pages = [
     "home",
+    "army",
     "before",
     "pack",
     "period",
@@ -20,12 +21,14 @@
   };
 
   const homeKickers = {
-    "#before": "01",
-    "#pack": "02",
-    "#memorize": "03",
-    "#phone": "04",
-    "#period": "05",
-    "#help": "06"
+    "#army": "01",
+    "#before": "02",
+    "#pack": "03",
+    "#memorize": "04",
+    "#phone": "05",
+    "#period": "06",
+    "#life": "07",
+    "#help": "08"
   };
 
   function badge(kind) {
@@ -80,11 +83,11 @@
       <div class="hero">
         <div class="hero-copy">
           <span class="eyebrow">입대 전 안내 · ${data.updated}</span>
-          <h1>가기 전에<br />이것만 보면 됩니다</h1>
-          <p>준비물, 복무기간, 휴대폰, 휴가, 미리 외울 문구를 모아 두었습니다. 공식 안내를 먼저 두고, 인스타·경험담은 따로 표시합니다.</p>
+          <h1>육군 가기 전에<br />이것부터 보면 됩니다</h1>
+          <p>훈련소와 사단 신교대, 준비물, 주차별 교육, 자대 배치, 휴대폰, 꼭 외울 문구를 모아 두었습니다. 공식 안내를 먼저 두고, 경험담은 따로 표시합니다.</p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#pack">준비물 보기</a>
-            <a class="btn btn-ghost" href="#memorize">외울 문구 보기</a>
+            <a class="btn btn-gold" href="#army">육군 입영 보기</a>
+            <a class="btn btn-ghost" href="#pack">준비물 보기</a>
           </div>
         </div>
         <div class="hero-stats">
@@ -121,6 +124,33 @@
     });
   }
 
+  function renderArmy() {
+    const weeks = data.army.weeks
+      .map(
+        (item) => `<article class="week-item">
+          <strong>${item.week}</strong>
+          <div>
+            <b>${item.title}</b>
+            <p>${item.text}</p>
+          </div>
+        </article>`
+      )
+      .join("");
+    document.getElementById("army").innerHTML = `
+      ${pageHead("육군 입영과 신병교육", "입영통지서에 육군훈련소가 나오는지, 사단 신병교육대가 나오는지부터 확인하면 됩니다.")}
+      <div class="note"><strong>위치는 적지 않습니다.</strong> 가는 길과 집결 시각은 입영통지서와 병무청 입영부대 안내를 보세요. 암구호, 부대 위치, 경계 방식은 다루지 않습니다.</div>
+      <div class="grid">${data.army.cards.map(article).join("")}</div>
+      <h2>육군훈련소 현역 6주 ${badge("official")}</h2>
+      <div class="week-list">${weeks}</div>
+      <p class="source">${data.army.weekNote}</p>
+      <h2>자대 배치 안내 시기 ${badge("official")}</h2>
+      ${tiles(data.army.assign)}
+      <h2>후반기 교육 기간 ${badge("official")}</h2>
+      <p class="lead">육군훈련소 FAQ가 안내한 병과학교별 기간입니다. 실제 입교 여부와 기간은 특기와 기수에 따라 달라질 수 있습니다.</p>
+      ${tiles(data.army.schools)}
+    `;
+  }
+
   function renderBefore() {
     document.getElementById("before").innerHTML = `
       ${pageHead("입대 전에 할 일", "검사, 서류, 휴학, 두발처럼 입영 당일 전에 끝나는 일입니다.")}
@@ -137,7 +167,7 @@
       )
       .join("");
     document.getElementById("pack").innerHTML = `
-      ${pageHead("준비물", "군마다 목록이 다릅니다. 육군과 해군은 오늘 공식 페이지를 다시 확인했습니다.")}
+      ${pageHead("준비물", "군마다 목록이 다릅니다. 육군 목록은 육군훈련소 기준이고, 사단 신교대는 해당 부대 안내가 우선입니다.")}
       <div class="tabs">${tabs}</div>
       ${current.uncertain ? `<div class="note"><strong>확인 필요.</strong> ${current.notes[0]}</div>` : ""}
       <div class="grid">
@@ -194,7 +224,7 @@
   let cardIndex = Number(localStorage.getItem("army-guide-memo-index") || 0);
   if (!Number.isInteger(cardIndex) || cardIndex < 0 || cardIndex >= data.memorize.length) cardIndex = 0;
   let revealed = false;
-  let memoFilter = "all";
+  let memoFilter = "must";
   let memoOrder = data.memorize.map((_, index) => index);
   let touchStartX = 0;
 
@@ -210,16 +240,29 @@
     localStorage.setItem(MEMO_KEY, JSON.stringify(state));
   }
 
-  function knownCount() {
+  function mustCards() {
+    return data.memorize.filter((item) => item.must);
+  }
+
+  function knownCount(scope) {
     const state = memoState();
-    return data.memorize.filter((item) => state[item.id] === "known").length;
+    const items = scope === "must" ? mustCards() : data.memorize;
+    return items.filter((item) => state[item.id] === "known").length;
+  }
+
+  function inMemoScope(item) {
+    if (memoFilter === "must" || memoFilter === "left") return item.must;
+    return true;
   }
 
   function visibleMemoIndexes() {
     const state = memoState();
     return memoOrder.filter((index) => {
-      const status = state[data.memorize[index].id];
-      if (memoFilter === "left") return status !== "known";
+      const item = data.memorize[index];
+      const status = state[item.id];
+      if (!inMemoScope(item) && memoFilter !== "known" && memoFilter !== "all") return false;
+      if (memoFilter === "must") return item.must;
+      if (memoFilter === "left") return item.must && status !== "known";
       if (memoFilter === "known") return status === "known";
       return true;
     });
@@ -254,11 +297,12 @@
   function renderMemorize() {
     const visible = visibleMemoIndexes();
     const index = currentMemoIndex();
-    const known = knownCount();
-    const total = data.memorize.length;
+    const known = knownCount("must");
+    const total = mustCards().length;
     const filters = [
+      ["must", "필수"],
       ["all", "전체"],
-      ["left", "남은 것"],
+      ["left", "남은 필수"],
       ["known", "외운 것"]
     ]
       .map(
@@ -269,12 +313,12 @@
 
     if (index < 0) {
       document.getElementById("memorize").innerHTML = `
-        ${pageHead("미리 외우면 좋은 것", "카드를 넘기고, 외운 문구는 따로 표시할 수 있습니다.")}
+        ${pageHead("꼭 외워야 하는 것", data.memorizeIntro)}
         <div class="study-bar">
           <div class="study-filters">${filters}</div>
-          <div class="study-count">${known} / ${total} 외움</div>
+          <div class="study-count">필수 ${known} / ${total} 외움</div>
         </div>
-        <div class="note">이 분류에 남은 카드가 없습니다. 전체나 남은 것을 눌러 다시 보면 됩니다.</div>
+        <div class="note">이 분류에 남은 카드가 없습니다. 필수나 전체를 눌러 다시 보면 됩니다.</div>
       `;
       bindMemoChrome();
       return;
@@ -284,18 +328,19 @@
     const status = memoState()[card.id];
     const pos = visible.indexOf(index) + 1;
     document.getElementById("memorize").innerHTML = `
-      ${pageHead("미리 외우면 좋은 것", "카드를 누르거나 스페이스로 가린 내용을 확인하세요. 좌우로 밀거나 화살표로 넘길 수 있습니다.")}
+      ${pageHead("꼭 외워야 하는 것", data.memorizeIntro + " 카드를 누르거나 스페이스로 가린 내용을 확인하세요.")}
+      <div class="note">군가 가사는 저작권 때문에 싣지 않았습니다. 입소 후 교육 시간에 배우면 됩니다. 직속상관 이름은 부대마다 달라 여기 적지 않았습니다.</div>
       <div class="study-bar">
         <div class="study-filters">${filters}</div>
         <div class="study-tools">
-          <span class="study-count">${known} / ${total} 외움</span>
+          <span class="study-count">필수 ${known} / ${total} 외움</span>
           <button type="button" id="shuffle-card">섞기</button>
         </div>
       </div>
       <div class="progress" aria-hidden="true"><span style="width:${(known / total) * 100}%"></span></div>
       <div class="flash ${status === "known" ? "known-card" : ""}" id="flash-card" tabindex="0">
         <div class="flash-meta">
-          <span>${badge(card.badge)}</span>
+          <span>${badge(card.badge)}${card.must ? ' <span class="badge official">필수</span>' : ""}</span>
           <span>${pos} / ${visible.length}</span>
         </div>
         <h2>${card.title}</h2>
@@ -323,9 +368,12 @@
       <div class="memo-list">
         ${data.memorize
           .map((item, itemIndex) => {
+            if (memoFilter === "must" || memoFilter === "left") {
+              if (!item.must) return "";
+            }
             const itemStatus = memoState()[item.id];
             return `<button type="button" data-memo="${itemIndex}" class="${itemIndex === index ? "current" : ""}">
-              <span>${item.title}</span>
+              <span>${item.must ? "필수 · " : ""}${item.title}</span>
               <small>${itemStatus === "known" ? "외움" : "남음"}</small>
             </button>`;
           })
@@ -373,7 +421,7 @@
     document.querySelectorAll("[data-memo]").forEach((btn) => {
       btn.addEventListener("click", () => {
         cardIndex = Number(btn.dataset.memo);
-        memoFilter = "all";
+        if (memoFilter === "known") memoFilter = data.memorize[cardIndex].must ? "must" : "all";
         revealed = false;
         localStorage.setItem("army-guide-memo-index", String(cardIndex));
         renderMemorize();
@@ -432,6 +480,8 @@
 
   function collectSearchItems() {
     const items = [];
+    data.army.cards.forEach((item) => items.push({ page: "army", title: item.title, text: item.body }));
+    data.army.weeks.forEach((item) => items.push({ page: "army", title: item.week + " " + item.title, text: item.text }));
     data.before.forEach((item) => items.push({ page: "before", title: item.title, text: item.body }));
     Object.values(data.packs).forEach((pack) => {
       items.push({
@@ -501,12 +551,13 @@
     const page = (location.hash || "#home").slice(1);
     const current = pages.includes(page) ? page : "home";
     if (current === "home") renderHome();
+    if (current === "army") renderArmy();
     if (current === "before") renderBefore();
     if (current === "pack") renderPack("army");
     if (current === "period") renderPeriod();
-    if (current === "phone") renderSimple("phone", "휴대폰", "훈련병과 자대 사용 시간을 나눠 적었습니다.", data.phone);
-    if (current === "leave") renderSimple("leave", "휴가와 면회", "공식 휴가 제도와 훈련소 수료 면회를 정리했습니다.", data.leave);
-    if (current === "life") renderSimple("life", "훈련소와 복무 생활", "일과, 자기개발, 적금처럼 복무 중에 자주 찾는 내용입니다.", data.life);
+    if (current === "phone") renderSimple("phone", "휴대폰과 편지", "훈련병 연락, 손편지, 소포, 자대 사용 시간을 나눠 적었습니다.", data.phone);
+    if (current === "leave") renderSimple("leave", "휴가와 면회", "공식 휴가 제도와 훈련소·신교대 수료 면회를 정리했습니다.", data.leave);
+    if (current === "life") renderSimple("life", "훈련과 복무 생활", "지급품, 식사, 특기, 후반기, 일과, 자기개발처럼 복무 중에 자주 찾는 내용입니다.", data.life);
     if (current === "memorize") renderMemorize();
     if (current === "help") renderHelp();
     if (current === "sources") renderSources();
